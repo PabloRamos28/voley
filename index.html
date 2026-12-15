@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mis rotaciones</title>
+<meta name="claude:search" content="Interactive volleyball rotation trainer in Spanish for a 5-1 system. Pick a rotation and your position to see base, serve and side-out positions on a court diagram, then watch an animated rally step by step: reception, set, attack, coverage, block, defense and counterattack.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;700;800&display=swap">
+<style>
+:root{--dark:#1D2B4F;--light:#F7F2E8;--acc:#F07F2D;--co:#D9541E;--muted:#4A5878}
+*{box-sizing:border-box}
+body{margin:0;background:var(--light);color:var(--dark);font-family:Nunito,system-ui,sans-serif}
+.wrap{max-width:580px;margin:0 auto;padding:16px 16px 40px}
+h1{font-family:Fredoka,sans-serif;font-size:30px;margin:4px 0 12px}
+.card{background:#fff;border:2px solid #E3DCCB;border-radius:18px;padding:14px;margin-bottom:12px}
+label,.lab{font-weight:800;font-size:16px;display:block;margin-bottom:6px}
+.lab.s{font-size:14px;margin:10px 0 4px;color:var(--muted)}
+input{width:100%;font:inherit;font-size:20px;padding:10px 14px;border:2px solid #CFC6B2;border-radius:12px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.row.t{margin-top:0;gap:6px}
+button{font:inherit;font-weight:800;font-size:17px;border:2px solid var(--dark);background:#fff;color:var(--dark);border-radius:999px;padding:8px 14px;cursor:pointer}
+.row.t button{font-size:14px;padding:5px 11px}
+button.on{background:var(--dark);color:#fff}
+.rot button{min-width:52px}
+.hi{font-size:18px;margin:8px 0 0}
+.hi b{color:var(--co)}
+.court{position:relative;width:100%;aspect-ratio:300/490;margin-top:10px;touch-action:manipulation;overflow:hidden;border-radius:10px}
+.court svg{position:absolute;inset:0;width:100%;height:100%}
+.p{position:absolute;width:11%;aspect-ratio:1;transform:translate(-50%,-50%);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:14px;opacity:.55;z-index:2}
+.p .s{position:absolute;inset:0;border:2px solid var(--dark)}
+.p.f .s{clip-path:polygon(50% 0,100% 92%,0 92%);border:none}
+.p.b .s{border-radius:50%}
+.p span{position:relative}
+.p.f span{margin-top:30%}
+.p.k1{opacity:.92}
+.p.me{opacity:1;transform:translate(-50%,-50%) scale(1.3);z-index:3}
+.p.me::after{content:attr(data-n);position:absolute;top:100%;left:50%;transform:translateX(-50%);background:var(--acc);color:var(--dark);font-size:12px;padding:2px 8px;border-radius:999px;white-space:nowrap;margin-top:2px}
+.p.ghost{opacity:.8}
+.op{position:absolute;width:6.5%;aspect-ratio:1;border-radius:50%;background:#8C8C8C;border:2px solid #555;transform:translate(-50%,-50%);transition:left .9s ease-in-out,top .9s ease-in-out,opacity .3s;z-index:1}
+.ball{position:absolute;width:4.6%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff 0 40%,#FFD54A 41% 60%,#2B62C2 61%);border:1.5px solid #1D2B4F;transform:translate(-50%,-50%);z-index:6;pointer-events:none}
+.bsh{position:absolute;width:3.6%;aspect-ratio:1.6;border-radius:50%;background:rgba(29,43,79,.28);transform:translate(-50%,-50%);z-index:1;pointer-events:none}
+.msg{font-size:17px;min-height:24px;margin:8px 0 0;color:var(--muted)}
+.play{background:var(--acc);border-color:var(--acc);color:var(--dark)}
+.legend{font-size:14px;color:var(--muted);margin-top:8px}
+.box{background:#F7F2E8;border-radius:14px;padding:10px 12px;margin-top:10px}
+.box h3{font-family:Fredoka,sans-serif;margin:0 0 4px;font-size:20px}
+.box p{margin:4px 0;font-size:16px;line-height:1.35}
+.box .me{color:var(--co);font-weight:800}
+.zl{display:flex;flex-wrap:wrap;gap:6px 12px;margin-top:6px;font-size:14px;font-weight:700}
+.zl i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin-top:10px}
+.steps button{padding:6px 2px;font-size:12px;border-width:2px;border-radius:10px;min-width:0}
+.ctrl{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.hint{font-size:14px;color:var(--muted);margin:6px 0 0}
+#k1opts[hidden],#k1ui[hidden]{display:none}
+</style></head><body><div class="wrap">
+<h1>🏐 Mis rotaciones</h1>
+<div class="card">
+<label for="nm">¿Cómo te llamas?</label>
+<input id="nm" placeholder="Escribe tu nombre" autocomplete="off">
+<p class="hi" id="hi"></p>
+<div class="row" id="roles"></div>
+</div>
+<div class="card">
+<label>Rotación</label>
+<div class="row rot" id="rots"></div>
+<label style="margin-top:12px">Momento</label>
+<div class="row" id="modes"></div>
+<div id="k1opts">
+ <div class="lab s">Saque del rival</div><div class="row t" id="o_srv"></div>
+ <div class="lab s">Saca desde (zona del rival)</div><div class="row t" id="o_from"></div>
+ <div class="lab s">Atacamos por</div><div class="row t" id="o_atk"></div>
+ <div class="lab s">El rival contraataca por</div><div class="row t" id="o_ra"></div>
+ <div class="lab s">Remate del rival</div><div class="row t" id="o_rt"></div>
+ <div class="lab s">Nuestro contraataque por</div><div class="row t" id="o_ca"></div>
+ <p class="hint">👆 Toca nuestro campo para elegir dónde cae el saque · <a href="#" id="rnd">🎲 saque al azar</a></p>
+</div>
+<div class="court" id="court"></div>
+<div id="k1ui">
+ <div class="steps" id="steps"></div>
+ <div class="ctrl"><button class="play" id="k1play">▶ Ver el K1 entero</button><button id="k1pause">⏸</button><button id="k1prev">◀</button><button id="k1next">▶</button></div>
+ <div class="box" id="txt"></div>
+</div>
+<div class="row" id="oldctrl"><button class="play" id="play">▶ Ver el movimiento</button><button id="next">Siguiente rotación ↻</button></div>
+<p class="msg" id="msg"></p>
+<p class="legend">Triángulo = delantera · Círculo = zaguera · Gris = rival · La red está en el medio: arriba juega el rival.</p>
+</div></div>
+<script>
+const D={"Z":{"4":[55,60],"3":[150,60],"2":[245,60],"5":[55,210],"6":[150,210],"1":[245,210]},"SRV":[245,322],
+"ROT":{"1":{"4":"O","3":"C2","2":"R1","5":"R2","6":"C1","1":"Co"},"6":{"4":"R2","3":"O","2":"C2","5":"C1","6":"Co","1":"R1"},"5":{"4":"C1","3":"R2","2":"O","5":"Co","6":"R1","1":"C2"},"4":{"4":"Co","3":"C1","2":"R2","5":"R1","6":"C2","1":"O"},"3":{"4":"R1","3":"Co","2":"C1","5":"C2","6":"O","1":"R2"},"2":{"4":"C2","3":"R1","2":"Co","5":"O","6":"R2","1":"C1"}},
+"SAQ":{"1":{"O":2,"C2":3,"R1":4,"R2":6,"C1":5,"Co":1},"6":{"R2":4,"O":2,"C2":3,"C1":5,"Co":1,"R1":6},"5":{"C1":3,"R2":4,"O":2,"Co":1,"R1":6,"C2":5},"4":{"Co":2,"C1":3,"R2":4,"R1":6,"C2":5,"O":1},"3":{"R1":4,"Co":2,"C1":3,"C2":5,"O":1,"R2":6},"2":{"C2":3,"R1":4,"Co":2,"O":1,"R2":6,"C1":5}},
+"REC":{"1":{"O":[40,40],"C2":[150,40],"R2":[60,195],"C1":[150,215],"R1":[232,185],"Co":[272,232]},
+"6":{"O":[160,40],"C2":[272,60],"Co":[200,112],"R2":[60,190],"C1":[150,215],"R1":[242,195]},
+"5":{"C1":[38,40],"Co":[115,72],"O":[265,42],"R2":[60,190],"R1":[150,215],"C2":[242,190]},
+"4":{"Co":[34,40],"C1":[90,46],"R1":[60,192],"C2":[150,215],"R2":[245,188],"O":[265,262]},
+"3":{"Co":[140,42],"C1":[262,48],"R1":[55,190],"C2":[130,218],"R2":[232,198],"O":[186,262]},
+"2":{"C2":[38,42],"Co":[262,42],"R1":[80,175],"R2":[162,212],"C1":[248,190],"O":[105,265]}}};
+const VH=490,OY=150;
+const NAMES={Co:'Colocadora',R1:'Receptora 1',R2:'Receptora 2',O:'Opuesta',C1:'Central 1',C2:'Central 2',L:'Líbero'};
+const COL={Co:'#D9541E',R1:'#2B62C2',R2:'#E0457B',O:'#7E3FA8',C1:'#25864E',C2:'#25864E',L:'#F2B705'};
+const LABS=['Co','R1','R2','O','C1','C2'];
+const ORDER=[1,6,5,4,3,2];
+const SRVX={'1':55,'6':150,'5':245};
+const ST=[205,34];
+const APP={'4':[22,112],'3':[160,85],'2':[282,112],pipe:[150,190],z1:[255,190]};
+const HIT={'4':[40,22],'3':[178,20],'2':[262,22],pipe:[150,100],z1:[248,100]};
+const BASEDEF={4:[45,30],3:[150,30],2:[255,30],5:[55,205],6:[150,245],1:[245,205]};
+const DEF={
+ '4':{A:[250,150],blk:[2,3],pos:{2:[252,22],3:[222,22],4:[58,95],1:[262,150],6:[178,262],5:[45,178]},land:{diag:[70,215],para:[268,232],finta:[205,72]},desc:{1:'la paralela',6:'el fondo',5:'la diagonal',4:'las fintas y la diagonal corta'}},
+ '2':{A:[50,150],blk:[4,3],pos:{4:[48,22],3:[78,22],2:[242,95],5:[38,150],6:[122,262],1:[255,178]},land:{diag:[230,215],para:[32,232],finta:[95,72]},desc:{5:'la paralela',6:'el fondo',1:'la diagonal',2:'las fintas y la diagonal corta'}},
+ '3':{A:[150,148],blk:[3],pos:{3:[150,22],4:[58,92],2:[242,92],5:[55,195],6:[150,258],1:[245,195]},land:{diag:[62,205],para:[238,205],finta:[150,78]},desc:{5:'tu lado',1:'tu lado',6:'el fondo',4:'las fintas',2:'las fintas'}}};
+const STEPN=['Recep.','Saque','Pase','Coloc.','Remate','A defensa','Bloqueo','Defensa','Abrirse','¡Punto!'];
+
+let st={name:'',me:null,r:1,mode:'k1',srv:'flo',from:'1',atk:'4',ra:'4',rt:'diag',ca:'4',after:false};
+try{const s=JSON.parse(localStorage.getItem('rotst2')||localStorage.getItem('rotst')||'{}');Object.assign(st,s,{after:false});if(st.mode==='rec')st.mode='k1'}catch(e){}
+let T=null,K=0,playing=false,timers=[],raf=null,els={},ops={};
+const $=id=>document.getElementById(id);
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function save(){try{const {name,me,r,mode,srv,from,atk,ra,rt,ca}=st;localStorage.setItem('rotst2',JSON.stringify({name,me,r,mode,srv,from,atk,ra,rt,ca}))}catch(e){}}
+const V=p=>[p[0],p[1]+OY];
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+function info(r){
+ const R=D.ROT[r],fr=[R[4],R[3],R[2]],isF=l=>fr.includes(l);
+ const Rf=isF('R1')?'R1':'R2',Rb=Rf==='R1'?'R2':'R1',Mf=isF('C1')?'C1':'C2',Mb=Mf==='C1'?'C2':'C1',sF=isF('Co');
+ // Rot 1 en recepción: la receptora delantera juega todo el punto por la derecha y la opuesta por la izquierda
+ const swap=+r===1,W4=swap?'O':Rf,W2=swap?Rf:'O';
+ const def={};def[W4]=4;def[Mf]=3;def[sF?'Co':W2]=2;def[sF?'O':'Co']=1;def[Rb]=6;def[Mb]=5;
+ return {swap,W4,W2,R,fr,isF,Rf,Rb,Mf,Mb,sF,def,recv:['R1','R2',Mb]};
+}
+function recPos(r,I){
+ const base=D.REC[r],out={},pot=st.srv==='pot',dy=pot?28:-22,k=pot?1.08:0.92;
+ for(const l in base){let [x,y]=base[l];if(I.recv.includes(l)){x=150+(x-150)*k;y+=dy}out[l]=[x,y]}
+ return out}
+// Quién coge una bola: la más cercana (la líbero tiene preferencia). En el cruce entre dos:
+// la más cercana a la sacadora coge la corta y la más lejana la larga.
+function owner(P,list,S){
+ let a=null,b=null;
+ for(const it of list){it._d=Math.hypot(P[0]-it.x,P[1]-it.y)*it.w;if(!a||it._d<a._d){b=a;a=it}else if(!b||it._d<b._d)b=it}
+ if(S&&b&&b._d-a._d<20){const da=Math.hypot(a.x-S[0],a.y-S[1]),db=Math.hypot(b.x-S[0],b.y-S[1]);
+  const near=da<db?a:b,far=da<db?b:a,dp=Math.hypot(P[0]-S[0],P[1]-S[1]);return dp<(da+db)/2?near:far}
+ return a}
+function zonesSVG(list,S,hi){
+ let s='';
+ for(let x=10;x<290;x+=10)for(let y=12;y<292;y+=10){const o=owner([x+5,y+5],list,S);const op=hi&&o.k!==hi?0.25:0.5;
+  s+=`<rect x="${x}" y="${y+OY}" width="10.6" height="10.6" shape-rendering="crispEdges" fill="${o.c}" fill-opacity="${op}"/>`}
+ return s}
+function coverSpots(H){
+ let ux=150-H[0],uy=170-H[1];const n=Math.hypot(ux,uy);ux/=n;uy/=n;
+ const pt=(a,r)=>[clamp(H[0]+r*(ux*Math.cos(a)-uy*Math.sin(a)),20,280),clamp(H[1]+r*(ux*Math.sin(a)+uy*Math.cos(a)),30,285)];
+ return [pt(-0.9,55),pt(0,58),pt(0.9,55),pt(-0.35,135),pt(0.35,135)]}
+function perms(a){if(a.length<=1)return [a];const o=[];a.forEach((x,i)=>{for(const p of perms(a.slice(0,i).concat(a.slice(i+1))))o.push([x,...p])});return o}
+function assign(labs,from,spots){let best=null,bc=1e9;
+ for(const p of perms(spots.map((_,i)=>i))){let c=0;labs.forEach((l,j)=>{const s=spots[p[j]];c+=Math.hypot(from[l][0]-s[0],from[l][1]-s[1])});if(c<bc){bc=c;best=p}}
+ const m={};labs.forEach((l,j)=>m[l]=best[j]);return m}
+function caOpts(I){return [['4','Z4 · '+I.W4],I.sF?['z1','Z1 zaguera · O']:['2','Z2 · '+I.W2],['pipe','Pipe · '+I.Rb]]}
+function atkOpts(I){return [['4','Z4 · '+I.W4],['3','Z3 rápida · '+I.Mf],I.sF?['z1','Z1 zaguera · O']:['2','Z2 · '+I.W2],['pipe','Pipe · '+I.Rb]]}
+
+function scen(){
+ const r=st.r,I=info(r),rec=recPos(r,I),pot=st.srv==='pot';
+ const sh=l=>l===I.Mb?'L':l;
+ const recvList=I.recv.map(l=>({k:l,x:rec[l][0],y:rec[l][1],w:l===I.Mb?0.86:1,c:COL[sh(l)]}));
+ const sx=SRVX[st.from],Sv=[sx,8],Sr=[sx,-290];
+ if(!T){const rs=I.recv.map(l=>rec[l]).sort((a,b)=>a[0]-b[0]);T=[(rs[0][0]+rs[1][0])/2,(rs[0][1]+rs[1][1])/2+6]}
+ const passer=owner(T,recvList,Sr).k;
+ const Tp=[T[0],Math.min(T[1]+9,288)];
+ let atk=st.atk;if(I.sF&&atk==='2')atk='z1';if(!I.sF&&atk==='z1')atk='2';
+ const atkLab={'4':I.W4,'3':I.Mf,'2':I.W2,z1:'O',pipe:I.Rb}[atk],H=HIT[atk];
+ const decoy=atkLab!==I.Mf?I.Mf:null;
+ const p0={...rec};
+ const p1={...p0};p1[passer]=Tp;p1.Co=ST;
+ for(const l of I.recv)if(l!==passer){const dx=p0[l][0]<Tp[0]?-12:12;p1[l]=[clamp(p0[l][0]+dx,20,280),p0[l][1]]}
+ const p2={...p1};p2[I.W4]=APP['4'];p2[I.Mf]=APP['3'];if(I.sF)p2.O=APP.z1;else p2[I.W2]=APP['2'];p2[I.Rb]=APP.pipe;p2.Co=ST;
+ const others=LABS.filter(l=>l!==atkLab);
+ const spots=coverSpots(H);
+ const from={...p2};if(decoy)from[decoy]=HIT['3'];
+ const am=assign(others,from,spots),cov={},close=[],deep=[];
+ for(const l of others){cov[l]=spots[am[l]];(am[l]<3?close:deep).push(l)}
+ const p3={...p2};p3[atkLab]=H;for(const l of others){if(l==='Co')continue;p3[l]=l===decoy?HIT['3']:cov[l]}
+ const p4={};for(const l of LABS)p4[l]=l===atkLab?[H[0],H[1]+8]:cov[l];
+ const p5={};for(const l of LABS)p5[l]=BASEDEF[I.def[l]];
+ const DP=DEF[st.ra],p6={};for(const l of LABS)p6[l]=DP.pos[I.def[l]];
+ const blockers=LABS.filter(l=>DP.blk.includes(I.def[l])),defenders=LABS.filter(l=>!blockers.includes(l));
+ const defList=defenders.map(l=>({k:l,x:p6[l][0],y:p6[l][1],w:l===I.Mb?0.9:1,c:COL[sh(l)]}));
+ const Ld=DP.land[st.rt],digger=owner(Ld,defList,null).k;
+ const p7={...p6};p7[digger]=[Ld[0],Ld[1]+6];
+ // contraataque: si defiende la colocadora, coloca la líbero desde detrás de la línea de 3 m
+ const s2=digger==='Co'?I.Mb:'Co',SETP=s2==='Co'?[165,40]:[165,118];p7[s2]=SETP;
+ let ca=st.ca;if(I.sF&&ca==='2')ca='z1';if(!I.sF&&ca==='z1')ca='2';
+ const caLab={'4':I.W4,'2':I.W2,z1:'O',pipe:I.Rb}[ca],H2=HIT[ca];
+ const p8={...p7};p8[I.W4]=APP['4'];if(I.sF)p8.O=APP.z1;else p8[I.W2]=APP['2'];p8[I.Rb]=APP.pipe;p8[I.Mf]=APP['3'];p8[s2]=SETP;
+ const oth2=LABS.filter(l=>l!==caLab),sp2=coverSpots(H2),am2=assign(oth2,p8,sp2),p9={},close2=[];
+ for(const l of oth2){p9[l]=l===s2?SETP:sp2[am2[l]];if(am2[l]<3)close2.push(l)}p9[caLab]=H2;
+ const oppFloor=H2[0]<120?[235,60]:H2[0]>180?[65,60]:[150,50],h2v=V(H2);
+ const oppLand=H[0]<120?[225,75]:H[0]>180?[75,75]:[150,60],oppSet=[110,146],A=DP.A;
+ const hv=V(H),sd=pot?1050:1700;
+ const steps=[
+  {pos:p0,d:700,ball:[{a:Sv,b:Sv,d:10,h:0}],op:{srv:Sv}},
+  {pos:p1,d:sd*0.95,ball:[{a:Sv,b:V(T),d:sd,h:pot?34:20,wob:!pot}],op:{srv:Sv},mv:{[passer]:sd*0.9,Co:sd},p:120},
+  {pos:p2,d:1100,mv:{[passer]:[900,250]},ball:[{a:V(T),b:V(ST),d:1100,h:42}],op:{},p:60},
+  {pos:p3,d:atk==='3'?550:1000,p:150,ball:[{a:V(ST),b:hv,d:atk==='3'?550:1000,h:atk==='3'?12:38}],op:{b1:[hv[0]-13,150],b2:[hv[0]+13,150]}},
+  {pos:p4,d:600,ball:[{a:hv,b:oppLand,d:450,h:6}],op:{b1:[hv[0]-13,150],b2:[hv[0]+13,150],dig:oppLand}},
+  {pos:p5,d:1300,ball:[{a:oppLand,b:oppSet,d:1000,h:38}],op:{dig:oppLand,set:oppSet,atk:[A[0],112]}},
+  {pos:p6,d:1000,ball:[{a:oppSet,b:A,d:1000,h:36}],op:{set:oppSet,atk:A}},
+  {pos:p7,d:420,mv:{[s2]:1400},p:400,ball:[{a:A,b:V(Ld),d:420,h:4},{a:V(Ld),b:V(SETP),d:1000,h:42}],op:{atk:A}},
+  {pos:p8,d:900,ball:[{a:V(SETP),b:V(SETP),d:10,h:0}],op:{atk:[A[0],100]},p:150},
+  {pos:p9,d:1000,ball:[{a:V(SETP),b:h2v,d:1000,h:38},{a:h2v,b:oppFloor,d:450,h:6}],op:{b1:[h2v[0]-13,150],dig:[oppFloor[0]+(oppFloor[0]<150?60:-60),oppFloor[1]+8]}}];
+ return {s2,SETP,ca,caLab,H2,close2,oppFloor,I,sh,rec,recvList,Sv,Sr,passer,atk,atkLab,H,decoy,close,deep,blockers,defenders,defList,digger,DP,Ld,steps,pot}}
+
+/* ---------- dibujo ---------- */
+function courtSVG(extra){
+ return `<svg viewBox="0 0 300 ${VH}" shape-rendering="geometricPrecision"><defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#1D2B4F" stroke-width="1.6" stroke-opacity=".5"/></pattern><clipPath id="cc"><rect x="10" y="162" width="280" height="280"/></clipPath></defs>
+ <rect x="10" y="22" width="280" height="140" fill="#ECE5D6" stroke="#8A8577" stroke-width="2"/>
+ <line x1="10" y1="115" x2="290" y2="115" stroke="#fff" stroke-width="3"/>
+ <text x="150" y="70" text-anchor="middle" font-size="12" font-weight="800" fill="#A39C8A" font-family="Nunito">CAMPO RIVAL</text>
+ <rect x="10" y="162" width="280" height="280" fill="#DCEBF7" stroke="#1D2B4F" stroke-width="3"/>
+ ${extra||''}
+ <line x1="10" y1="255" x2="290" y2="255" stroke="#fff" stroke-width="4" opacity=".9"/>
+ <rect x="2" y="158" width="296" height="8" rx="3" fill="#1D2B4F"/>
+ </svg>`}
+function setPlayers(pos,dur,mv,sc,meMode){
+ const c=$('court'),I=info(st.r);
+ for(const lab of LABS){
+  let e=els[lab];if(!e){e=document.createElement('div');e.innerHTML='<div class="s"></div><span></span>';c.appendChild(e);els[lab]=e}
+  const p=pos[lab];if(!p){e.style.display='none';continue}e.style.display='';
+  const m=mv&&mv[lab],d=m?(Array.isArray(m)?m[0]:m):dur,dl=Array.isArray(m)?m[1]:0,ez='cubic-bezier(.45,.05,.3,1)';
+  e.style.transition=`left ${d}ms ${ez} ${dl}ms,top ${d}ms ${ez} ${dl}ms,opacity .4s,transform .4s`;
+  const shown=meMode.shown(lab);
+  e.className='p '+(I.isF(lab)?'f':'b')+(st.mode==='k1'?' k1':'');
+  e.querySelector('.s').style.background=COL[shown];
+  const sp=e.querySelector('span');sp.textContent=shown;sp.style.color=shown==='L'?'#1D2B4F':'#fff';
+  e.style.left=(p[0]/300*100)+'%';e.style.top=((p[1]+OY)/VH*100)+'%';
+  if(meMode.isMe(lab,shown)){e.classList.add('me');e.dataset.n=st.name||NAMES[st.me];if(meMode.ghost(lab,shown))e.classList.add('ghost')}
+ }}
+function instant(){for(const e of Object.values(els))e.style.transition='none';for(const e of Object.values(ops))e.style.transition='none';void $('court').offsetWidth}
+function setOpp(o){
+ const c=$('court');
+ for(const k of ['srv','b1','b2','dig','set','atk']){
+  let e=ops[k];if(!e){e=document.createElement('div');e.className='op';c.appendChild(e);ops[k]=e}
+  e.style.transition='';
+  if(o&&o[k]){e.style.opacity=1;e.style.left=(o[k][0]/300*100)+'%';e.style.top=(o[k][1]/VH*100)+'%'}else e.style.opacity=0}}
+function ballEls(){let b=$('ball'),s=$('bsh');if(!b){s=document.createElement('div');s.id='bsh';s.className='bsh';b=document.createElement('div');b.id='ball';b.className='ball';$('court').append(s,b)}return [b,s]}
+function placeBall(x,y,lift,sc){const [b,s]=ballEls();b.style.display=s.style.display='';
+ b.style.left=(x/300*100)+'%';b.style.top=((y-lift)/VH*100)+'%';b.style.transform=`translate(-50%,-50%) scale(${sc})`;
+ s.style.left=(x/300*100)+'%';s.style.top=(y/VH*100)+'%'}
+function hideBall(){const b=$('ball'),s=$('bsh');if(b){b.style.display='none';s.style.display='none'}}
+function animBall(segs){
+ cancelAnimationFrame(raf);let i=0,t0=performance.now();
+ const f=now=>{const g=segs[i];let t=Math.min(1,(now-t0)/g.d);
+  let x=g.a[0]+(g.b[0]-g.a[0])*t,y=g.a[1]+(g.b[1]-g.a[1])*t;if(g.wob)x+=3.5*Math.sin(t*24)*Math.sin(Math.PI*t);
+  const s=Math.sin(Math.PI*t);placeBall(x,y,g.h*s,1+g.h/40*0.7*s);
+  if(t>=1){i++;t0=now;if(i>=segs.length)return}raf=requestAnimationFrame(f)};
+ raf=requestAnimationFrame(f)}
+
+function meMode(sc){
+ const I=sc?sc.I:info(st.r);
+ return {
+  shown:l=>{if(st.mode==='base')return l;const R=D.ROT[st.r];if(st.mode==='saque'&&R[1]===l)return l;return l===I.Mb?'L':l},
+  isMe:(l,shown)=>st.me&&(st.me==='L'?(shown==='L'||(st.mode==='base'&&l===I.Mb)):st.me===l),
+  ghost:(l,shown)=>st.me!=='L'&&shown==='L'}}
+function myLab(I){if(!st.me)return null;if(st.me==='L')return I.Mb;return st.me}
+
+/* ---------- K1 ---------- */
+function drawK1(k,anim){
+ const sc=scen(),s=sc.steps[k],I=sc.I,c=$('court');
+ let ex='';
+ if(k<=1){ex+=zonesSVG(sc.recvList,sc.Sr,k===1?sc.passer:null);
+  const tv=V(T),mx=(sc.Sv[0]+tv[0])/2,my=(sc.Sv[1]+tv[1])/2-(sc.pot?40:15);
+  ex+=`<path d="M${sc.Sv[0]},${sc.Sv[1]} Q${mx},${my} ${tv[0]},${tv[1]}" fill="none" stroke="#1D2B4F" stroke-width="2" stroke-dasharray="5 4" opacity=".7"/>`;
+  ex+=`<g stroke="#D9541E" stroke-width="3"><line x1="${tv[0]-6}" y1="${tv[1]-6}" x2="${tv[0]+6}" y2="${tv[1]+6}"/><line x1="${tv[0]+6}" y1="${tv[1]-6}" x2="${tv[0]-6}" y2="${tv[1]+6}"/></g>`;
+  for(const z of ['1','6','5'])ex+=`<text x="${SRVX[z]}" y="${z===st.from?4:18}" text-anchor="middle" font-size="9" font-weight="800" fill="#8A8577" font-family="Nunito" ${z===st.from?'opacity="0"':''}>Z${z}</text>`}
+ if(k===1||k===2){const sv=V(ST);ex+=`<circle cx="${sv[0]}" cy="${sv[1]}" r="10" fill="none" stroke="#D9541E" stroke-width="3" stroke-dasharray="4 3"/>`}
+ if(k===9){const hv=h2vOf(sc);ex+=`<g clip-path="url(#cc)" fill="none" stroke="#1D2B4F" stroke-dasharray="5 4" stroke-width="2" opacity=".55"><circle cx="${hv[0]}" cy="${hv[1]}" r="58"/><circle cx="${hv[0]}" cy="${hv[1]}" r="135"/></g>`}
+ if(k===4||k===3){const hv=V(sc.H);ex+=`<g clip-path="url(#cc)" fill="none" stroke="#1D2B4F" stroke-dasharray="5 4" stroke-width="2" opacity=".55"><circle cx="${hv[0]}" cy="${hv[1]}" r="58"/><circle cx="${hv[0]}" cy="${hv[1]}" r="135"/></g>`}
+ if(k===6||k===7){
+  ex+=zonesSVG(sc.defList,null,k===7?sc.digger:null);
+  const bx=sc.blockers.map(l=>sc.DP.pos[I.def[l]][0]),x1=Math.min(...bx)-14,x2=Math.max(...bx)+14,A=sc.DP.A,Av=[A[0],22];
+  const ext=x=>Av[0]+(x-Av[0])*(442-Av[1])/(162-Av[1]);
+  ex+=`<polygon clip-path="url(#cc)" points="${x1},162 ${x2},162 ${ext(x2)},442 ${ext(x1)},442" fill="url(#hatch)" stroke="#1D2B4F" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+  ex+=`<text x="${(x1+x2)/2}" y="200" text-anchor="middle" font-size="10" font-weight="800" fill="#1D2B4F" font-family="Nunito" stroke="#fff" stroke-width="3" paint-order="stroke">sombra</text>`;
+  if(k===6)for(const t of ['diag','para']){const L=V(sc.DP.land[t]);ex+=`<line x1="${A[0]}" y1="${A[1]}" x2="${L[0]}" y2="${L[1]}" stroke="#555" stroke-width="1.5" stroke-dasharray="3 4"/>`}}
+ c.querySelector('svg')?.remove();c.insertAdjacentHTML('afterbegin',courtSVG(ex));
+ if(k===9){const show=()=>{const sv=c.querySelector('svg');if(sv&&K===9)sv.insertAdjacentHTML('beforeend',`<text x="150" y="${sc.oppFloor[1]+52}" text-anchor="middle" font-size="34" font-weight="700" fill="#F07F2D" stroke="#1D2B4F" stroke-width="2" paint-order="stroke" font-family="Fredoka,sans-serif">¡PUNTO! 🎉</text>`)};anim?timers.push(setTimeout(show,1500)):setTimeout(show,0)}
+ const mm=meMode(sc);
+ if(anim&&k>0){setPlayers(sc.steps[k-1].pos,0,null,sc,mm);setOpp(sc.steps[k-1].op);instant()}
+ setPlayers(s.pos,anim?s.d:0,anim?s.mv:null,sc,mm);
+ if(!anim)instant();
+ setOpp(s.op);
+ if(anim)animBall(s.ball);else{cancelAnimationFrame(raf);const g=s.ball[s.ball.length-1];placeBall(g.b[0],g.b[1],0,1)}
+ if(k===0)placeBall(sc.Sv[0],sc.Sv[1],0,1);
+ K=k;texts(k,sc);
+ for(const [i,b] of [...$('steps').children].entries())b.classList.toggle('on',i===k);
+ const mx=Object.values(s.mv||{}).map(m=>Array.isArray(m)?m[0]+m[1]:m);return Math.max(s.d,...mx,s.ball.reduce((a,g)=>a+g.d,0))}
+
+function h2vOf(sc){return V(sc.H2)}
+function nm(l,sc){if(st.name&&myLab(sc.I)===l)return st.name;return NAMES[sc.sh(l)]}
+function texts(k,sc){
+ const I=sc.I,pot=sc.pot,m=myLab(I),atkN={'4':'zona 4','3':'zona 3 (rápida)','2':'zona 2','z1':'zona 1 (zaguera)','pipe':'zona 6 (pipe)'}[sc.atk];
+ const T0=['1 · Colocación en recepción','2 · Saque '+(pot?'en potencia':'flotante')+' desde su zona '+st.from,'3 · Pase a la colocadora','4 · Colocación','5 · Remate y cobertura','6 · Transición a la primera defensa','7 · Bloqueo y defensa','8 · Defensa del remate','9 · Transición al contraataque','10 · Contraataque y ¡punto!'][k];
+ let b='';
+ if(k===0)b=(pot?'<b>Saque en potencia:</b> las receptoras se van atrás (unos 7 m de la red) y se abren, porque la bola llega rápida y cae al fondo.':'<b>Saque flotante:</b> las receptoras se adelantan (unos 5–6 m de la red), porque el flotante es más lento, se mueve y suele caer más corto.')+' Cada color es la zona de una receptora. <b>En los cruces</b> (el hueco entre dos): la que está más cerca de la sacadora coge la bola corta y la más lejana, la larga. La líbero tiene preferencia.';
+ if(k===1)b=`La bola va a la zona de <b>${nm(sc.passer,sc)}</b>: recibe ella. La colocadora sale corriendo a su sitio en cuanto el rival golpea (penetración).`+(pot?'':' El flotante baila: ¡pies rápidos y quietas antes del contacto!');
+ if(k===2)b='El pase va alto a la zona entre 2 y 3, a un metro de la red. Las atacantes se abren hacia fuera para coger carrera.'+(I.swap?' En esta rotación la receptora delantera se queda en la derecha todo el punto (ataca y defiende por 2) y la opuesta juega por la izquierda: así nadie se cruza.':'');
+ if(k===3)b=`La colocadora coloca a <b>${nm(sc.atkLab,sc)}</b> por ${atkN}.`+(sc.decoy?' La central salta la rápida aunque no se la pongan: así el bloqueo rival duda.':'')+' Las demás ya van a cubrir.';
+ if(k===4)b='Si el bloqueo rival devuelve la bola, la cobertura la salva. Las 3 más cercanas cubren cerca, muy bajitas a 1–2 m de la rematadora (círculo pequeño). Las 2 más lejanas tapan el fondo (círculo grande).';
+ if(k===5)b=`El rival defiende y va a contraatacar. Cada una corre a su puesto de especialista: delante, ${I.swap?'opuesta en 4, central en 3 y receptora en 2 (en esta rotación la receptora sigue en la derecha)':'receptora en 4, central en 3 y '+(I.sF?'colocadora':'opuesta')+' en 2'}; detrás, ${I.sF?'opuesta':'colocadora'} en 1, receptora en 6 y líbero en 5.`;
+ if(k===6)b=`El rival ataca por su zona ${st.ra}. Bloquean ${sc.blockers.map(l=>'<b>'+nm(l,sc)+'</b>').join(' y ')}. La zona rayada es la <b>sombra del bloqueo</b>: por ahí el remate casi no entra, así que las defensas se ponen fuera de ella. Cada color es la zona que defiende cada una.`;
+ if(k===7)b=`Remate ${st.rt==='diag'?'en diagonal':st.rt==='para'?'por la paralela':'de finta'}: defiende <b>${nm(sc.digger,sc)}</b> y manda la bola alta al centro del campo. ¡Empieza el contraataque!`;
+ const caN={'4':'zona 4','2':'zona 2','z1':'zona 1 (zaguera)','pipe':'zona 6 (pipe)'}[sc.ca];
+ if(k===8)b=(sc.s2==='Co'?'La colocadora ya está debajo de la bola.':'Como ha defendido la colocadora, coloca la líbero, desde detrás de la línea de 3 m.')+' Las que estaban bloqueando se separan de la red muy rápido para coger carrera, y las zagueras se preparan para atacar o cubrir. En el contraataque se suele colocar alto a los extremos, porque la defensa no siempre es perfecta.';
+ if(k===9)b=`${nm(sc.s2,sc)} coloca a <b>${nm(sc.caLab,sc)}</b> por ${caN}. Remata y… <b>¡punto!</b> Las demás cubren igual que en el K1: 3 cerca y 2 lejos.`;
+ let me='';
+ if(m){const bench=st.me!=='L'&&m===I.Mb;
+  if(bench)me='Ahora estás en el banquillo: juega la líbero por ti.';
+  else if(k===0)me=I.recv.includes(m)?'Recibes tú: tu zona es la de tu color.':m==='Co'?'Te escondes y esperas el saque para correr a colocar.':'No recibes: te quedas cerca de la red sin tapar a las receptoras.';
+  else if(k===1)me=m===sc.passer?'¡Es tu bola! Quieta antes del golpeo, brazos firmes y pase a la colocadora.':I.recv.includes(m)?'No es tuya: abre hacia fuera y grita «¡tuya!».':m==='Co'?'Sales corriendo a colocar.':'Te preparas para atacar.';
+  else if(k===2)me=m==='Co'?'Esperas la bola mirando hacia la zona 4.':m===I.Mb?'Te quedas lista para cubrir.':'Te abres para coger carrera.';
+  else if(k===3)me=m===sc.atkLab?'¡Te la colocan a ti! Carrera, batida y remate.':m===sc.decoy?'Saltas la rápida delante de la colocadora para engañar.':m==='Co'?'Colocas a '+nm(sc.atkLab,sc)+'.':'Vas a tu sitio de cobertura.';
+  else if(k===4)me=m===sc.atkLab?'Rematas. Si te bloquean, tus compañeras te cubren.':sc.close.includes(m)?'Cobertura cerca: muy bajita, a 1–2 m de la rematadora.':'Cobertura lejos: tapas el fondo.';
+  else if(k===5)me=`Corres a tu puesto de defensa: zona ${I.def[m]}.`;
+  else if(k===6)me=sc.blockers.includes(m)?'Bloqueas a la atacante rival: manos fuertes hacia su campo.':I.def[m]<=4&&I.def[m]>=2?'No bloqueas: te separas de la red hasta los 3 m para coger fintas y bolas cortas.':'Defiendes '+(sc.DP.desc[I.def[m]]||'tu zona')+': tu zona es la de tu color.';
+  else if(k===7)me=m===sc.digger?'¡Defiendes tú! Balón alto al centro.':m===sc.s2?'Corres debajo de la bola para colocar.':'Te preparas para el contraataque.';
+  else if(k===8)me=m===sc.s2?'Estás debajo de la bola: vas a colocar.':m===sc.caLab?'Te separas de la red y coges carrera: ¡va para ti!':(m===I.Mb?'Te preparas para cubrir.':'Te abres y coges carrera por si te la ponen.');
+  else if(k===9)me=m===sc.caLab?'¡Te la ponen! Remata fuerte y ¡punto!':m===sc.s2?'Colocas a '+nm(sc.caLab,sc)+' y cubres.':sc.close2.includes(m)?'Cobertura cerca, bajita.':'Cobertura lejos: tapas el fondo.';
+  me=`<p class="me">${esc(st.name||NAMES[st.me])}: ${me}</p>`}
+ let leg='';
+ if(k<=1)leg='<div class="zl">'+sc.recvList.map(o=>`<span><i style="background:${o.c}"></i>${nm(o.k,sc)}</span>`).join('')+'</div>';
+ if(k===6||k===7)leg='<div class="zl">'+sc.defList.map(o=>`<span><i style="background:${o.c}"></i>${nm(o.k,sc)} (z${sc.I.def[o.k]})</span>`).join('')+'<span><i style="background:repeating-linear-gradient(45deg,#1D2B4F 0 2px,#fff 2px 5px)"></i>sombra del bloqueo</span></div>';
+ $('txt').innerHTML=`<h3>${T0}</h3><p>${b}</p>${leg}${me}`;
+ $('msg').textContent='';}
+
+function stop(){playing=false;timers.forEach(clearTimeout);timers=[]}
+function play(from){stop();playing=true;const run=k=>{const d=drawK1(k,true);if(k<9&&playing){const s=scen().steps[k];timers.push(setTimeout(()=>run(k+1),d+(s.p!=null?s.p:(k===0?1800:2200))))}else playing=false};run(from)}
+
+/* ---------- Base / Saque ---------- */
+function players(){
+ const r=st.r,R=D.ROT[r],pos={};
+ for(const z in R){const lab=R[z];let p,aft=null;
+  if(st.mode==='base')p=D.Z[z];else{p=lab===R[1]?D.SRV:D.Z[z];aft=D.Z[D.SAQ[r][lab]]}
+  pos[lab]=(st.after&&aft)?aft:p}
+ return pos}
+let tm=null;
+function go(){stop();clearTimeout(tm);cancelAnimationFrame(raf);
+ const k1=st.mode==='k1';$('k1opts').hidden=!k1;$('k1ui').hidden=!k1;$('oldctrl').style.display=k1?'none':'';
+ if(k1){buildAtk();drawK1(0,false);markAll();save();return}
+ hideBall();setOpp(null);st.after=false;
+ const c=$('court');c.querySelector('svg')?.remove();c.insertAdjacentHTML('afterbegin',courtSVG());
+ setPlayers(players(),0,null,null,meMode(null));instant();msgOld();
+ if(st.mode==='saque')tm=setTimeout(()=>{st.after=true;setPlayers(players(),1400,null,null,meMode(null))},900);
+ markAll();save()}
+function msgOld(){
+ const r=st.r,R=D.ROT[r],I=info(r);let msg='';
+ if(!st.me)msg='Escribe tu nombre o elige tu posición para verte resaltada.';
+ else{const lab=st.me==='L'?I.Mb:st.me,z=Object.keys(R).find(k=>R[k]===lab),isF=I.isF(lab);
+  if(st.me==='L'){msg=st.mode==='base'?'En base sales tú en el sitio de '+lab+' (la central de atrás).':(R[1]===lab?'Aquí saca la central, así que la líbero no está en el campo.':'Entras tú por la central de atrás.')}
+  else if(lab===I.Mb&&st.mode==='saque'&&R[1]!==lab)msg='En esta rotación estás atrás: entra la líbero por ti.';
+  else msg=isF?'En esta rotación eres delantera (triángulo).':'En esta rotación eres zaguera (círculo).';
+  if(st.mode==='saque'&&R[1]===lab&&st.me!=='L')msg='¡Te toca sacar! Después del saque vas a tu sitio.';
+  else if(st.mode==='saque'&&st.me!=='L'&&!(lab===I.Mb)&&D.SAQ[r][lab]!=+z)msg+=' Al sacar, te cambias de la zona '+z+' a la zona '+D.SAQ[r][lab]+'.'}
+ $('msg').textContent=msg}
+
+/* ---------- UI ---------- */
+function mk(el,opts,key,cb){el.innerHTML='';for(const [v,t] of opts){const b=document.createElement('button');b.textContent=t;b.dataset.v=v;b.onclick=()=>{st[key]=v;cb()};el.appendChild(b)}}
+function buildAtk(){mk($('o_atk'),atkOpts(info(st.r)),'atk',()=>{markAll();save();play(3)});mk($('o_ca'),caOpts(info(st.r)),'ca',()=>{markAll();save();play(8)});}
+function markAll(){
+ for(const b of $('rots').children)b.classList.toggle('on',+b.dataset.r===st.r);
+ for(const b of $('modes').children)b.classList.toggle('on',b.dataset.m===st.mode);
+ for(const b of $('roles').children)b.classList.toggle('on',b.dataset.p===st.me);
+ const I=info(st.r);let a=st.atk;if(I.sF&&a==='2')a='z1';if(!I.sF&&a==='z1')a='2';
+ let c2=st.ca;if(I.sF&&c2==='2')c2='z1';if(!I.sF&&c2==='z1')c2='2';
+ const sel={o_srv:st.srv,o_from:st.from,o_atk:a,o_ra:st.ra,o_rt:st.rt,o_ca:c2};
+ for(const id in sel)for(const b of $(id).children)b.classList.toggle('on',b.dataset.v===sel[id])}
+function refresh(){if(st.mode==='k1'){stop();drawK1(K,false);markAll()}else go();save()}
+function setName(v){st.name=v.trim();$('hi').innerHTML=st.name?`¡Hola, <b>${esc(st.name)}</b>! Pulsa tu posición:`:'Pulsa tu posición:';refresh()}
+for(const p of ['Co','R1','R2','O','C1','C2','L']){const b=document.createElement('button');b.textContent=p;b.dataset.p=p;b.title=NAMES[p];b.onclick=()=>{st.me=p;refresh()};$('roles').appendChild(b)}
+for(let i=1;i<=6;i++){const b=document.createElement('button');b.textContent='Rot '+i;b.dataset.r=i;b.onclick=()=>{st.r=i;T=null;go()};$('rots').appendChild(b)}
+for(const [m,t] of [['base','Base'],['saque','Saque'],['k1','K1 + defensa ★']]){const b=document.createElement('button');b.textContent=t;b.dataset.m=m;b.onclick=()=>{st.mode=m;go()};$('modes').appendChild(b)}
+mk($('o_srv'),[['flo','Flotante'],['pot','Potencia']],'srv',()=>{markAll();save();stop();drawK1(0,false)});
+mk($('o_from'),[['1','Su Z1'],['6','Su Z6'],['5','Su Z5']],'from',()=>{markAll();save();stop();drawK1(0,false)});
+mk($('o_ra'),[['4','Su Z4'],['3','Su Z3'],['2','Su Z2']],'ra',()=>{markAll();save();play(5)});
+mk($('o_rt'),[['diag','Diagonal'],['para','Paralela'],['finta','Finta']],'rt',()=>{markAll();save();play(6)});
+STEPN.forEach((t,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' '+t;b.onclick=()=>{stop();drawK1(i,i>0)};$('steps').appendChild(b)});
+$('k1play').onclick=()=>play(0);
+$('k1pause').onclick=()=>stop();
+$('k1prev').onclick=()=>{stop();drawK1(Math.max(0,K-1),false)};
+$('k1next').onclick=()=>{stop();drawK1(Math.min(9,K+1),true)};
+$('rnd').onclick=e=>{e.preventDefault();T=[30+Math.random()*240,(st.srv==='pot'?150:110)+Math.random()*(st.srv==='pot'?130:150)];drawK1(0,false);timers.push(setTimeout(()=>play(1),700))};
+$('court').addEventListener('click',e=>{if(st.mode!=='k1')return;const r=$('court').getBoundingClientRect();
+ const x=(e.clientX-r.left)/r.width*300,y=(e.clientY-r.top)/r.height*VH-OY;
+ if(x<10||x>290||y<14||y>292)return;T=[x,y];stop();drawK1(0,false);timers.push(setTimeout(()=>play(1),700))});
+$('play').onclick=()=>go();
+$('next').onclick=()=>{st.r=ORDER[(ORDER.indexOf(st.r)+1)%6];T=null;go()};
+$('nm').value=st.name||'';$('nm').oninput=e=>setName(e.target.value);
+$('hi').innerHTML=st.name?`¡Hola, <b>${esc(st.name)}</b>! Pulsa tu posición:`:'Pulsa tu posición:';
+go();
+</script></body></html>
