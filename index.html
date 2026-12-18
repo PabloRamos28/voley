@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Mis rotaciones (Copy)</title>
+<title>Mis rotaciones</title>
 <meta name="theme-color" content="#080D1A">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500&family=Manrope:wght@400;500;600;700&family=Fredoka:wght@700&family=Nunito:wght@800&display=swap">
@@ -832,9 +832,6 @@ go();
   const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}},{rootMargin:'0px 0px -8% 0px',threshold:.06});
   els.forEach(e=>io.observe(e));
  }else els.forEach(e=>e.classList.add('in'));
- const tag=document.getElementById('tag'),nm=document.getElementById('nm'),base=tag.textContent;
- const greet=()=>{const n=nm.value.trim();if(n){tag.textContent='';const b=document.createElement('b');b.textContent=n;tag.append('Hola, ',b,'. Baja despacio: la pelota te lo va enseñando.')}else tag.textContent=base};
- nm.addEventListener('input',greet);greet();
 })();
 </script>
 <script>
@@ -908,7 +905,7 @@ go();
 
  /* --- jugadoras --- */
  const pl={};
- function label(lab,me){const c=document.createElement('canvas'),txt=me&&st.name?`${lab} · ${st.name}`:lab,x=c.getContext('2d');x.font='700 64px Manrope, sans-serif';
+ function label(lab,me){const c=document.createElement('canvas'),txt=me?`${lab} · Tú`:lab,x=c.getContext('2d');x.font='700 64px Manrope, sans-serif';
   const tw=Math.min(560,x.measureText(txt).width+64);c.width=tw;c.height=104;x.font='700 64px Manrope, sans-serif';
   x.fillStyle=me?'#F07F2D':'rgba(8,13,26,.78)';x.beginPath();x.roundRect?x.roundRect(4,8,tw-8,88,44):x.rect(4,8,tw-8,88);x.fill();
   x.fillStyle=me?'#1A0E05':'#ECE6DB';x.textAlign='center';x.textBaseline='middle';x.fillText(txt,tw/2,54);
@@ -920,8 +917,7 @@ go();
   g.add(disc(.55));const lb=label(l,meLab()===l);g.add(lb);g.userData.lb=lb;S.add(g);pl[l]=g}
  function relabel(){for(const l of LB){const g=pl[l];g.remove(g.userData.lb);const lb=label(l,meLab()===l);g.add(lb);g.userData.lb=lb}}
  if(document.fonts)document.fonts.ready.then(relabel);
- const nm=$$('nm');let rt=0;nm.addEventListener('input',()=>{clearTimeout(rt);rt=setTimeout(()=>{relabel();povText()},250)});
- $$('roles').addEventListener('click',()=>setTimeout(()=>{relabel();povText()},0));
+  $$('roles').addEventListener('click',()=>setTimeout(()=>{relabel();povText()},0));
 
  /* --- posiciones a partir de los datos de la app --- */
  const base=r=>{const o={};for(const z in D.ROT[r])o[D.ROT[r][z]]=W(D.Z[z]);return o};
@@ -931,7 +927,7 @@ go();
  const ST3=W(ST),APP4=W(APP['4']),HIT4=W(HIT['4']);
  const RSV=[2.6,2.7,-10.4],LAND=[1.6,.16,-5.4];
  function povText(){const m=meLab(),p=$$('povp');p.textContent='';
-  if(m&&st.name){p.append('Ahora eres ');const b=document.createElement('b');b.textContent=st.name+' ('+m+')';p.append(b,'. Mira cómo llega la bola desde tu sitio.')}
+  if(m){p.append('Ahora eres ');const b=document.createElement('b');b.textContent=NAMES[m]+' ('+m+')';p.append(b,'. Mira cómo llega la bola desde tu sitio.')}
   else p.textContent='Ponte en tu sitio y mira cómo llega la bola, igual que en la pista.'}
  povText();
 
