@@ -1,0 +1,17 @@
+# secretos y entornos locales: nunca al repositorio
+.env
+.env.*
+*.pem
+*.key
+secrets.*
+
+# sistema y editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# dependencias y builds
+node_modules/
+dist/
+*.log
