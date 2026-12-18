@@ -46,7 +46,8 @@ h1 span:last-child{animation-delay:.25s}
 /* ---------- historia en 3D guiada por el scroll ---------- */
 .story{position:relative;z-index:1;height:880vh}
 .pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
-#sc{position:absolute;inset:0;width:100%;height:100%;display:block}
+#sc,#seq{position:absolute;inset:0;width:100%;height:100%;display:block}
+#seq{pointer-events:none}
 .scrim{position:absolute;inset:auto 0 0 0;height:52%;background:linear-gradient(180deg,transparent,rgba(6,10,21,.78) 62%,rgba(6,10,21,.92));pointer-events:none}
 .chap{position:absolute;left:0;right:0;bottom:0;pointer-events:none;transform:translateY(var(--y,0));padding:0 24px calc(56px + env(safe-area-inset-bottom));max-width:560px;opacity:0;visibility:hidden;will-change:opacity,transform}
 .chap h2{font-family:var(--display);font-weight:300;font-size:clamp(34px,10vw,64px);line-height:1;letter-spacing:-.01em;margin:0 0 14px}
@@ -74,14 +75,15 @@ h1 span:last-child{animation-delay:.25s}
 .prog i.on{background:var(--ink);height:30px}
 @media (min-width:860px){
  .chap{left:6vw;right:auto;bottom:auto;top:50%;transform:translateY(calc(-50% + var(--y,0px)));padding:0}
- .chap.c0{left:0;right:0;top:0;transform:translateY(var(--y,0));padding-top:14vh}
+ .chap.c0{left:6vw;right:auto;top:50%;transform:translateY(calc(-50% + var(--y,0px)));padding:0;text-align:left}
+ .chap.c0 p{margin-left:0}
  .scrim{inset:0 auto 0 0;width:52%;height:auto;background:linear-gradient(90deg,rgba(6,10,21,.85),rgba(6,10,21,.5) 60%,transparent)}
  .prog{left:auto;right:22px}
 }
 /* sin 3D: los capítulos se leen uno detrás de otro */
 .story.flat{height:auto}
 .story.flat .pin{position:relative;height:auto;padding:12vh 0 0}
-.story.flat #sc,.story.flat .scrim,.story.flat .swipe,.story.flat .prog,.story.flat .skip{display:none}
+.story.flat #sc,.story.flat #seq,.story.flat .scrim,.story.flat .swipe,.story.flat .prog,.story.flat .skip{display:none}
 .story.flat .chap{position:relative;opacity:1;visibility:visible;transform:none;margin:0 auto 56px;padding:0 24px;left:auto;top:auto}
 /* ---------- secciones ---------- */
 main{position:relative;z-index:1}
@@ -182,12 +184,17 @@ footer .dia{display:inline-block;margin:0 0 18px;border-color:var(--line2)}
 <section class="story" id="top" aria-label="Cómo funcionan las rotaciones">
  <div class="pin">
   <canvas id="sc" aria-hidden="true"></canvas>
+  <canvas id="seq" aria-hidden="true"></canvas>
   <div class="scrim"></div>
   <div class="chap c0" data-a="0" data-b=".1">
    <h1><span>Mis</span><span>rotaciones</span></h1>
    <p id="tag">Baja despacio. La pelota te lo va enseñando.</p>
   </div>
-  <div class="chap" data-a=".13" data-b=".25">
+  <div class="chap" data-a=".085" data-b=".175">
+   <h2>Seis jugadoras.<br>Seis rotaciones.</h2>
+   <p>Y una pelota que no puede tocar el suelo.</p>
+  </div>
+  <div class="chap" data-a=".215" data-b=".29">
    <h2>La pista</h2>
    <p>Tu campo, delante. El rival, al otro lado de la red. Seis zonas: <b>4, 3 y 2</b> pegadas a la red, <b>5, 6 y 1</b> atrás.</p>
   </div>
@@ -964,9 +971,9 @@ go();
    out.jump[atk]=Math.sin(clamp01((kk-.66)/.24)*Math.PI)*.75}
   if(t>=.76){out.pos={...REC2}}
   // pelota
-  const intro=[0,2.35+(rm?0:Math.sin(clock*1.6)*.07),2.2];
-  if(t<.12)out.ball=intro;
-  else if(t<.3)out.ball=arc(intro,holdAt(base(1),1),sm(seg(t,.12,.24)),1.4);
+  const intro=[0,2.95,0];
+  if(t<.21)out.ball=intro;
+  else if(t<.3)out.ball=arc(intro,holdAt(base(1),1),sm(seg(t,.21,.285)),1.0);
   else if(t<.53){const a=holdAt(rotPos,rA),b=holdAt(rotPos,rB),hk=qf;out.ball=q>=5?holdAt(base(ORDER[5]),ORDER[5]):arc(a,b,hk,1.1)}
   else if(t<.6)out.ball=arc(holdAt(base(RK),RK),RSV,sm(seg(t,.53,.6)),3.2);
   else if(t<.76){const rp=REC2[passer],RC=[rp[0],.95,rp[1]-.25],SC=[ST3[0],2.55,ST3[1]],HC=[HIT4[0]+.15,3.05,HIT4[1]];
@@ -979,8 +986,7 @@ go();
   else{const pp=REC2[povL()];out.ball=arc([pp[0]-.05,1.25,pp[1]-.9],[0,4.2,3.5],sm(seg(t,.89,.97)),2.2)}
   // cámara
   const C=(a,b,k)=>{const A=typeof a==='string'?camPose(a):a,B=typeof b==='string'?camPose(b):b;return [mix3(A[0],B[0],k),mix3(A[1],B[1],k)]};
-  if(t<.12)out.cam=camPose('intro');
-  else if(t<.22)out.cam=C('intro','court',sm(seg(t,.12,.22)));
+  if(t<.22)out.cam=camPose('court');
   else if(t<.3)out.cam=C('court','rot',sm(seg(t,.22,.3)));
   else if(t<.53)out.cam=C('rot',[camPose('rot')[0].map((v,i)=>i===0?v+3:v),camPose('rot')[1]],sm(seg(t,.3,.53)));
   else if(t<.6)out.cam=C([camPose('rot')[0].map((v,i)=>i===0?v+3:v),camPose('rot')[1]],'k1',sm(seg(t,.53,.6)));
@@ -991,9 +997,9 @@ go();
   return out}
 
  function apply(o,dt){
-  const ps=Math.max(.001,sm(seg(tS,.13,.22))*(1-sm(seg(tS,.765,.795))+sm(seg(tS,.885,.92))));
+  const ps=Math.max(.001,sm(seg(tS,.2,.27))*(1-sm(seg(tS,.765,.795))+sm(seg(tS,.885,.92))));
   for(const l of LB){const g=pl[l],p=o.pos[l];g.scale.setScalar(ps);g.position.set(p[0],o.jump[l]||0,p[1]);g.lookAt(0,g.position.y,-8);g.visible=o.hide!==l}
-  const b=o.ball;ball.position.set(b[0],b[1],b[2]);glow.position.copy(ball.position);glow.material.opacity=.35+.65*(1-seg(tS,.1,.2))+.0;
+  const b=o.ball;ball.position.set(b[0],b[1],b[2]);glow.position.copy(ball.position);glow.material.opacity=.35;
   const v=prevB?Math.hypot(b[0]-prevB[0],b[1]-prevB[1],b[2]-prevB[2])/Math.max(dt,.001):0;prevB=b;
   ball.rotation.x+=dt*(rm?.15:.45)+Math.min(.5,v*dt*1.6);ball.rotation.y+=dt*.22;
   bsh.position.set(b[0],.016,b[2]);const hh=Math.max(0,b[1]);bsh.scale.setScalar(.7+hh*.18);bsh.material.opacity=Math.max(0,.75-hh*.12);
@@ -1013,10 +1019,24 @@ go();
  addEventListener('resize',size);size();
  const read=()=>{const r=story.getBoundingClientRect(),tot=story.offsetHeight-innerHeight;tT=clamp01(-r.top/Math.max(1,tot))};
  addEventListener('scroll',read,{passive:true});read();tS=tT;
+ /* --- secuencia renderizada en Blender: se recorre con el scroll y se funde con la pista 3D --- */
+ const seq=$$('seq'),sx=seq.getContext('2d'),NSEQ=72,SEQ_END=.19;let SO=null,frames=[],seqOK=true,drawn=-1,seqW=0,seqH=0;
+ function seqSet(){const o=innerWidth/innerHeight<1?'v':'h';if(o===SO)return;SO=o;frames=new Array(NSEQ);drawn=-1;seqOK=true;
+  let i=0;const next=()=>{if(i>=NSEQ||SO!==o)return;const k=i++,im=new Image();im.decoding='async';
+   im.onload=()=>{if(SO!==o)return;frames[k]=im;drawn=-1;next()};im.onerror=()=>{if(k===0)seqOK=false;next()};
+   im.src=`intro/${o}/${String(k+1).padStart(3,'0')}.webp`};
+  next();next();next()}
+ function seqSize(){const d=Math.min(2,window.devicePixelRatio||1),w=Math.round(seq.clientWidth*d),h=Math.round(seq.clientHeight*d);if(w!==seqW||h!==seqH){seq.width=seqW=w;seq.height=seqH=h;drawn=-1}}
+ function drawSeq(t){const want=Math.round(seg(t,0,SEQ_END)*(NSEQ-1));let k=want;while(k>0&&!frames[k])k--;const im=frames[k];if(!im||k===drawn)return;
+  const s=Math.max(seqW/im.naturalWidth,seqH/im.naturalHeight),w=im.naturalWidth*s,h=im.naturalHeight*s;
+  sx.drawImage(im,(seqW-w)/2,(seqH-h)/2,w,h);drawn=k}
+ addEventListener('resize',()=>{seqSet();seqSize()});seqSet();seqSize();
  new IntersectionObserver(e=>{vis=e[0].isIntersecting},{rootMargin:'100px'}).observe(story);
  function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;if(!vis||document.hidden)return;
   clock+=dt;tS=rm?tT:tS+(tT-tS)*Math.min(1,dt*7);if(Math.abs(tT-tS)<1e-4)tS=tT;
-  const o=frame(tS);apply(o,dt);ui(tS,o);R.render(S,cam)}
+  const has=seqOK&&frames[0],mixv=has?sm(seg(tS,.172,.212)):1;
+  seq.style.opacity=(1-mixv).toFixed(3);cv.style.opacity=mixv.toFixed(3);if(has&&mixv<1)drawSeq(tS);
+  const o=frame(tS);apply(o,dt);ui(tS,o);if(mixv>0)R.render(S,cam)}
  requestAnimationFrame(loop);
  window.__story={get t(){return tS}};
 })();
