@@ -528,7 +528,7 @@ function markAll(){
  for(const id in sel)for(const b of $(id).children)b.classList.toggle('on',b.dataset.v===sel[id])}
 function refresh(){if(st.mode==='k1'){stop();drawK1(K,false);markAll()}else go();save()}
 function setName(v){st.name=v.trim().slice(0,30);if(st.mode==='k1')buildPov();$('hi').innerHTML=st.name?`¡Hola, <b>${esc(st.name)}</b>! Pulsa tu posición:`:'Pulsa tu posición:';refresh()}
-for(const p of ['Co','R1','R2','O','C1','C2','L']){const b=document.createElement('button');b.textContent=p;b.dataset.p=p;b.title=NAMES[p];b.onclick=()=>{st.me=p;st.pov=null;if(st.mode==='k1'){buildPov();applyView()}refresh()};$('roles').appendChild(b)}
+for(const p of ['Co','R1','R2','O','C1','C2','L']){const b=document.createElement('button');b.textContent=NAMES[p];b.dataset.p=p;b.onclick=()=>{st.me=p;st.pov=null;if(st.mode==='k1'){buildPov();applyView()}refresh()};$('roles').appendChild(b)}
 for(let i=1;i<=6;i++){const b=document.createElement('button');b.textContent='Rot '+i;b.dataset.r=i;b.onclick=()=>{st.r=i;T=null;go()};$('rots').appendChild(b)}
 for(const [m,t] of [['base','Base'],['saque','Saque'],['k1','K1 + defensa ★']]){const b=document.createElement('button');b.textContent=t;b.dataset.m=m;b.onclick=()=>{st.mode=m;go()};$('modes').appendChild(b)}
 mk($('o_srv'),[['flo','Flotante'],['pot','Potencia']],'srv',()=>{markAll();save();stop();drawK1(0,false)});
